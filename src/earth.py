@@ -3,7 +3,7 @@ import numpy as np
 from src.constants import *
 
 def create_earth(texture_path = "assets/worldimg.jpg", radius = EARTH_RADIUS_KM):
-    sphere = pv.Sphere(radius = radius, start_theta=270.001, end_theta=270)
+    sphere = pv.Sphere(radius = radius, start_theta=270.001, end_theta=270, theta_resolution=100, phi_resolution=100)
     sphere.active_texture_coordinates = np.zeros((sphere.points.shape[0], 2))
     for i in range(sphere.points.shape[0]):
         x, y, z = sphere.points[i]

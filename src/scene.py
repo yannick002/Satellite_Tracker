@@ -1,6 +1,6 @@
 # src/scene.py
+import math
 import pyvista as pv
-import numpy as np
 from src.constants import *
 
 def build_scene(sphere, tex, star_cloud, points, labels):
@@ -14,7 +14,7 @@ def build_scene(sphere, tex, star_cloud, points, labels):
     )
 
     launch_cloud = pv.PolyData(points)
-    plotter.add_mesh(launch_cloud, color="red", point_size=12, render_points_as_spheres=True)
+    plotter.add_mesh(launch_cloud, point_size=12)
     plotter.add_point_labels(
         points, labels, font_size=14, text_color="white",
         shape="rounded_rect", shape_color="black", shape_opacity=0.35,
@@ -22,4 +22,29 @@ def build_scene(sphere, tex, star_cloud, points, labels):
     )
     plotter.background_color = "black"
     plotter.enable_terrain_style()
+
+    cx, cy, cz = sphere.center #technically, this is (0, 0, 0) for the Earth sphere, but let's keep it general
+
+    min_camera_distance = EARTH_RADIUS_KM * 1.25
+    start_camera_distance = EARTH_RADIUS_KM * 3
+
+    plotter.camera.SetPosition(start_camera_distance, start_camera_distance, start_camera_distance)
+    plotter.reset_camera_clipping_range()
+
+    def clamp_camera_distance(*_):
+        px, py, pz = plotter.camera.position
+        dx, dy, dz = px - cx, py - cy, pz - cz
+        distance = math.sqrt(dx * dx + dy * dy + dz * dz)
+        if distance >= min_camera_distance:
+            return
+
+        if distance == 0.0:
+            dx, dy, dz = 0.0, 0.0, 1.0
+            distance = 1.0
+
+        scale = min_camera_distance / distance
+        plotter.camera.SetPosition(cx + dx * scale, cy + dy * scale, cz + dz * scale)
+
+    plotter.iren.add_observer("MouseWheelForwardEvent", clamp_camera_distance)
+    plotter.iren.add_observer("InteractionEvent", clamp_camera_distance)
     return plotter
