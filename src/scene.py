@@ -3,7 +3,7 @@ import math
 import pyvista as pv
 from src.constants import *
 
-def build_scene(sphere, tex, star_cloud, points, labels, dot):
+def build_scene(sphere, tex, star_cloud, points, labels, satellite_point, satellite_path):
     plotter = pv.Plotter()
     #Earth sphere
     plotter.add_mesh(sphere, texture=tex)
@@ -24,7 +24,13 @@ def build_scene(sphere, tex, star_cloud, points, labels, dot):
         margin=3, always_visible=False, point_size=0,
     )
     #Satellite
-    plotter.add_mesh(dot, color="yellow",lighting = True)
+    plotter.add_mesh(satellite_point, color="green", lighting = True)
+
+    #Satellite path
+    orbit_path = pv.Spline(satellite_path, n_points=500)
+    plotter.add_mesh(
+        orbit_path, color="yellow", line_width=3
+    )
 
     #Background and camera settings
     plotter.background_color = "black"
