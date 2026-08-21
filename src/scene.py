@@ -3,16 +3,19 @@ import math
 import pyvista as pv
 from src.constants import *
 
-def build_scene(sphere, tex, star_cloud, points, labels):
+def build_scene(sphere, tex, star_cloud, points, labels, dot):
     plotter = pv.Plotter()
+    #Earth sphere
     plotter.add_mesh(sphere, texture=tex)
 
+    #Stars
     plotter.add_mesh(
         star_cloud, scalars="brightness", cmap="bone",
         point_size=2.0, render_points_as_spheres=True,
         lighting=False, show_scalar_bar=False, reset_camera=False,
     )
 
+    #Launches
     launch_cloud = pv.PolyData(points)
     plotter.add_mesh(launch_cloud, point_size=12)
     plotter.add_point_labels(
@@ -20,6 +23,10 @@ def build_scene(sphere, tex, star_cloud, points, labels):
         shape="rounded_rect", shape_color="black", shape_opacity=0.35,
         margin=3, always_visible=False, point_size=0,
     )
+    #Satellite
+    plotter.add_mesh(dot, color="yellow",lighting = True)
+
+    #Background and camera settings
     plotter.background_color = "black"
     plotter.enable_terrain_style()
 
